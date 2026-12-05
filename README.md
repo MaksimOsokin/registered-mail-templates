@@ -2,6 +2,14 @@
 
 Набор печатных HTML-форм для подготовки заказных писем. Открываются в браузере, не требуют установки и сборки.
 
+## Открыть онлайн
+
+Ничего скачивать не нужно — шаблоны работают прямо в браузере:
+
+- [Конверт C5](https://maksimosokin.github.io/registered-mail-templates/envelope-c5.html)
+- [Бланк Ф.107 — опись вложения](https://maksimosokin.github.io/registered-mail-templates/blank-f107.html)
+- [Стартовая страница](https://maksimosokin.github.io/registered-mail-templates/)
+
 ## Что внутри
 
 | Файл | Назначение |
@@ -13,7 +21,7 @@
 
 ## Как пользоваться
 
-1. Откройте `index.html` или нужный шаблон в браузере.
+1. Откройте [стартовую страницу](https://maksimosokin.github.io/registered-mail-templates/) или нужный шаблон в браузере.
 2. Заполните поля.
 3. Нажмите «Печать» (Ctrl+P).
 4. В диалоге печати: масштаб 100 %, без полей.
