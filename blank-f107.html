@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Бланк Ф. 107 — Опись вложения</title>
+<style>
+  :root { --ink:#000; }
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:#fff; }
+
+  /* панель управления */
+  .controls {
+    max-width: 980px; margin: 14px auto; padding: 14px 16px; background:#fff;
+    border: 1px solid #ccc; border-radius: 4px; display: flex; flex-wrap: wrap; gap: 14px;
+    align-items: center; font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  }
+  .controls button {
+    font: inherit; font-weight: 700; padding: 9px 18px; cursor: pointer;
+    background:#1f3a5f; color:#fff; border:none; border-radius: 4px;
+  }
+  .controls button:hover { background:#2c5282; }
+  .controls label { font-size:14px; cursor:pointer; display:flex; align-items:center; gap:5px; }
+  .offsets { display:flex; gap:8px; align-items:center; font-size:14px; }
+  .offsets input { width:52px; padding:5px; border:1px solid #ccc; border-radius:3px; }
+
+  /* лист A4, альбомная ориентация */
+  #preview-wrap { margin: 0 auto 26px; overflow: auto; text-align: center; }
+  .a4-sheet {
+    position: relative; width: 297mm; height: 210mm; margin: 0 auto; background:#fff;
+    box-shadow: 0 0 10px rgba(0,0,0,.15); transition: transform .2s;
+    font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  }
+  .copy { position: absolute; left: 0; top: 0; width: 297mm; height: 210mm; color: var(--ink); }
+
+  /* линии бланка */
+  .copy .ln { position: absolute; display: block; background: var(--ink); }
+
+  /* логотип */
+  .copy .logo { position: absolute; display: block; }
+
+  /* линии не должны перехватывать клики по полям */
+  .copy .ln, .copy .t, .copy .logo { pointer-events: none; }
+
+  /* надписи бланка */
+  .copy .t {
+    position: absolute; display: block; white-space: pre; text-decoration: none;
+    font-style: normal; line-height: 1;
+    font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  }
+  .copy .t.b { font-weight: bold; }
+
+  /* поля ввода */
+  .copy input {
+    position: absolute; margin: 0; padding: 0 0.6mm; background: transparent;
+    border: none; outline: none; color: #000;
+    font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: 8pt;
+  }
+  .tb { text-align: center; font-size: 9pt; font-weight: bold; }
+  .tc { font-size: 8pt; text-align: center; }
+  .tcn { font-size: 8pt; text-align: center; }
+
+  /* поле подписи: линия служит нижней границей */
+  .copy .sf { border: none; border-bottom: 0.17mm solid #000; padding: 0 1mm; font-size: 8pt; }
+  .copy .sf:focus { outline: none; background: rgba(31,58,95,.08); }
+
+  /* печать только текста на готовый бланк */
+  body.text-only .copy .ln { background: transparent; }
+  body.text-only .copy .logo { visibility: hidden; }
+  body.text-only .copy .sf { border-bottom-color: transparent; }
+
+  /* печать */
+  @media print {
+    body { background: #fff; margin: 0; }
+    .controls { display: none !important; }
+    #preview-wrap { margin: 0; overflow: visible; height: auto !important; }
+    .a4-sheet { box-shadow: none; margin: 0; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button onclick="window.print()">Печать (Ctrl+P)</button>
+  <label><input type="checkbox" id="text-only" onchange="toggleTextOnly()"> Печать только текст (для готовых бланков)</label>
+  <label><input type="checkbox" id="sync-data" checked> Синхронизировать левую и правую части</label>
+  <div class="offsets">
+    <label>Сдвиг X, мм</label><input id="off-x" value="0" type="number" step="0.5">
+    <label>Сдвиг Y, мм</label><input id="off-y" value="0" type="number" step="0.5">
+  </div>
+</div>
+
+<div id="preview-wrap">
+  <div class="a4-sheet" id="sheet">
+    <div class="copy" id="copy-left">
+      <span class="ln" style="left:12.869mm;top:32.953mm;width:69.959mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:12.869mm;top:37.271mm;width:69.959mm;height:0.169mm"></span>
+      <span class="ln" style="left:17.704mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:22.699mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:27.779mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:32.774mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:37.768mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:42.774mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:47.77mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:52.765mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:57.845mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:62.84mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:67.836mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:72.838mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:77.833mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:82.829mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:12.7mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:13.208mm;top:40.658mm;width:7.544mm;height:0.508mm"></span>
+      <span class="ln" style="left:21.26mm;top:40.658mm;width:71.053mm;height:0.508mm"></span>
+      <span class="ln" style="left:92.819mm;top:40.658mm;width:19.566mm;height:0.508mm"></span>
+      <span class="ln" style="left:112.896mm;top:40.658mm;width:28.88mm;height:0.508mm"></span>
+      <span class="ln" style="left:20.752mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:92.311mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:112.388mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:141.774mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:12.7mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:12.7mm;top:50.562mm;width:0.508mm;height:58.361mm"></span>
+      <span class="ln" style="left:20.752mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:92.311mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:92.311mm;top:109.432mm;width:0.508mm;height:4.741mm"></span>
+      <span class="ln" style="left:112.388mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:112.388mm;top:109.432mm;width:0.508mm;height:4.741mm"></span>
+      <span class="ln" style="left:141.774mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:141.774mm;top:50.562mm;width:0.508mm;height:58.361mm"></span>
+      <span class="ln" style="left:141.774mm;top:109.432mm;width:0.508mm;height:4.741mm"></span>
+      <span class="ln" style="left:12.7mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:13.208mm;top:50.056mm;width:7.544mm;height:0.508mm"></span>
+      <span class="ln" style="left:21.768mm;top:50.056mm;width:70.545mm;height:0.508mm"></span>
+      <span class="ln" style="left:93.327mm;top:50.056mm;width:19.058mm;height:0.508mm"></span>
+      <span class="ln" style="left:113.404mm;top:50.056mm;width:28.372mm;height:0.508mm"></span>
+      <span class="ln" style="left:20.752mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:21.26mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:92.311mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:92.819mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:112.388mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:112.896mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:141.774mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:20.921mm;top:50.562mm;width:0.169mm;height:58.361mm"></span>
+      <span class="ln" style="left:92.481mm;top:50.562mm;width:0.169mm;height:58.361mm"></span>
+      <span class="ln" style="left:112.557mm;top:50.562mm;width:0.169mm;height:58.361mm"></span>
+      <span class="ln" style="left:12.7mm;top:54.55mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:54.55mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:54.55mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:58.783mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:58.783mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:58.783mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:62.932mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:62.932mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:62.932mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:67.081mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:67.081mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:67.081mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:71.314mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:71.314mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:71.314mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:75.473mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:75.473mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:75.473mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:79.707mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:79.707mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:79.707mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:83.855mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:83.855mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:83.855mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:88.004mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:88.004mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:88.004mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:92.237mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:92.237mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:92.237mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:96.393mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:96.393mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:96.393mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:100.542mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:100.542mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:100.542mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:104.775mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:13.208mm;top:104.775mm;width:128.568mm;height:0.169mm"></span>
+      <span class="ln" style="left:141.774mm;top:104.775mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:12.7mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:13.208mm;top:108.924mm;width:0.516mm;height:0.508mm"></span>
+      <span class="ln" style="left:13.724mm;top:108.924mm;width:7.197mm;height:0.508mm"></span>
+      <span class="ln" style="left:21.429mm;top:108.924mm;width:70.884mm;height:0.508mm"></span>
+      <span class="ln" style="left:93.327mm;top:108.924mm;width:19.058mm;height:0.508mm"></span>
+      <span class="ln" style="left:113.404mm;top:108.924mm;width:28.372mm;height:0.508mm"></span>
+      <span class="ln" style="left:20.921mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:92.311mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:92.819mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:112.388mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:112.896mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:141.774mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:92.311mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:92.819mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:93.327mm;top:114.173mm;width:19.058mm;height:0.508mm"></span>
+      <span class="ln" style="left:113.404mm;top:114.173mm;width:28.372mm;height:0.508mm"></span>
+      <span class="ln" style="left:112.388mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:112.896mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:141.774mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:102.736mm;top:126.88mm;width:39.292mm;height:0.169mm"></span>
+      <span class="ln" style="left:102.567mm;top:127.049mm;width:0.169mm;height:8.213mm"></span>
+      <span class="ln" style="left:102.567mm;top:148.481mm;width:0.169mm;height:29.641mm"></span>
+      <span class="ln" style="left:142.028mm;top:127.049mm;width:0.169mm;height:8.213mm"></span>
+      <span class="ln" style="left:142.028mm;top:148.481mm;width:0.169mm;height:29.641mm"></span>
+      <span class="ln" style="left:102.905mm;top:135.262mm;width:39.123mm;height:0.169mm"></span>
+      <span class="ln" style="left:102.736mm;top:135.262mm;width:0.169mm;height:0.169mm"></span>
+      <span class="ln" style="left:142.028mm;top:135.262mm;width:0.169mm;height:0.169mm"></span>
+      <span class="ln" style="left:102.736mm;top:148.311mm;width:39.292mm;height:0.169mm"></span>
+      <span class="ln" style="left:102.736mm;top:178.122mm;width:39.292mm;height:0.169mm"></span>
+      <span class="ln" style="left:9.652mm;top:12.707mm;width:0.169mm;height:178.208mm"></span>
+      <span class="ln" style="left:9.821mm;top:12.707mm;width:135.34mm;height:0.169mm"></span>
+      <span class="ln" style="left:145.161mm;top:12.707mm;width:0.169mm;height:178.208mm"></span>
+      <span class="ln" style="left:9.821mm;top:190.915mm;width:135.34mm;height:0.169mm"></span>
+      <img class="logo" src="assets/pochta_logo.png" alt="Почта России" style="left:12.505mm;top:16.78mm;width:22.24mm;height:10.78mm">
+      <span class="t" style="left:134.75mm;top:15.984mm;font-size:6.96pt">ф. 107</span>
+      <span class="t" style="left:110.78mm;top:18.859mm;font-size:6.96pt">Изменения не допускается</span>
+      <span class="t b" style="left:68.43mm;top:21.622mm;font-size:13.92pt">ОПИСЬ</span>
+      <span class="t" style="left:12.7mm;top:30.22mm;font-size:6.96pt">Идентификатор почтового отправления</span>
+      <span class="t b" style="left:14.91mm;top:42.449mm;font-size:7.92pt">№</span>
+      <span class="t b" style="left:14.91mm;top:45.751mm;font-size:7.92pt">п/п</span>
+      <span class="t b" style="left:22.87mm;top:44.15mm;font-size:7.92pt">Наименование предметов</span>
+      <span class="t b" style="left:97.81mm;top:42.449mm;font-size:7.92pt">Кол-во</span>
+      <span class="t b" style="left:94.95mm;top:45.751mm;font-size:7.92pt">предметов</span>
+      <span class="t b" style="left:117.64mm;top:42.449mm;font-size:7.92pt">Объявленная</span>
+      <span class="t b" style="left:117.38mm;top:45.751mm;font-size:7.92pt">ценность, руб</span>
+      <span class="t b" style="left:14.91mm;top:110.292mm;font-size:7.92pt">Общий итог предметов</span>
+      <span class="t b" style="left:48.29mm;top:110.292mm;font-size:7.92pt">и объявленной ценности</span>
+      <span class="t" style="left:121.11mm;top:115.009mm;font-size:6.96pt">(цифрами)</span>
+      <span class="t b" style="left:12.7mm;top:121.301mm;font-size:7.92pt">Отправитель</span>
+      <span class="t" style="left:12.7mm;top:124.54mm;font-size:6pt">ФИО, наименование юр. лица</span>
+      <span class="t" style="left:116.88mm;top:135.504mm;font-size:6.96pt">(подпись)</span>
+      <span class="t b" style="left:12.7mm;top:142.751mm;font-size:7.92pt">Проверил</span>
+      <span class="t" style="left:12.7mm;top:145.967mm;font-size:6pt">ФИО почтового работника</span>
+      <span class="t" style="left:12.7mm;top:158.167mm;font-size:6pt">Должность почтового работника</span>
+      <span class="t" style="left:114.42mm;top:172.512mm;font-size:6.96pt">Оттиск КПШ</span>
+      <span class="t" style="left:110.36mm;top:175.304mm;font-size:6.96pt">ОПС места приёма</span>
+      <span class="t" style="left:59.62mm;top:178.363mm;font-size:6.96pt">(подпись почтового работника)</span>
+      <input class="tb" id="left-t0" data-sync="left-t0" style="left:12.865mm;top:33.12mm;width:4.84mm;height:4.15mm">
+      <input class="tb" id="left-t1" data-sync="left-t1" style="left:17.875mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tb" id="left-t2" data-sync="left-t2" style="left:22.865mm;top:33.12mm;width:4.91mm;height:4.15mm">
+      <input class="tb" id="left-t3" data-sync="left-t3" style="left:27.945mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="left-t4" data-sync="left-t4" style="left:32.945mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tb" id="left-t5" data-sync="left-t5" style="left:37.935mm;top:33.12mm;width:4.84mm;height:4.15mm">
+      <input class="tb" id="left-t6" data-sync="left-t6" style="left:42.945mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tb" id="left-t7" data-sync="left-t7" style="left:47.935mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="left-t8" data-sync="left-t8" style="left:52.935mm;top:33.12mm;width:4.91mm;height:4.15mm">
+      <input class="tb" id="left-t9" data-sync="left-t9" style="left:58.015mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tb" id="left-t10" data-sync="left-t10" style="left:63.005mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="left-t11" data-sync="left-t11" style="left:68.005mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="left-t12" data-sync="left-t12" style="left:73.005mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="left-t13" data-sync="left-t13" style="left:78.005mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tcn" id="left-c0-0" data-sync="left-c0-0" style="left:13.21mm;top:50.57mm;width:7.71mm;height:3.975mm">
+      <input id="left-c1-0" data-sync="left-c1-0" style="left:21.09mm;top:50.57mm;width:71.39mm;height:3.975mm">
+      <input class="tcn" id="left-c2-0" data-sync="left-c2-0" style="left:92.65mm;top:50.57mm;width:19.91mm;height:3.975mm">
+      <input class="tcn" id="left-c3-0" data-sync="left-c3-0" style="left:112.73mm;top:50.57mm;width:29.05mm;height:3.975mm">
+      <input class="tcn" id="left-c0-1" data-sync="left-c0-1" style="left:13.21mm;top:54.715mm;width:7.71mm;height:4.07mm">
+      <input id="left-c1-1" data-sync="left-c1-1" style="left:21.09mm;top:54.715mm;width:71.39mm;height:4.07mm">
+      <input class="tcn" id="left-c2-1" data-sync="left-c2-1" style="left:92.65mm;top:54.715mm;width:19.91mm;height:4.07mm">
+      <input class="tcn" id="left-c3-1" data-sync="left-c3-1" style="left:112.73mm;top:54.715mm;width:29.05mm;height:4.07mm">
+      <input class="tcn" id="left-c0-2" data-sync="left-c0-2" style="left:13.21mm;top:58.955mm;width:7.71mm;height:3.98mm">
+      <input id="left-c1-2" data-sync="left-c1-2" style="left:21.09mm;top:58.955mm;width:71.39mm;height:3.98mm">
+      <input class="tcn" id="left-c2-2" data-sync="left-c2-2" style="left:92.65mm;top:58.955mm;width:19.91mm;height:3.98mm">
+      <input class="tcn" id="left-c3-2" data-sync="left-c3-2" style="left:112.73mm;top:58.955mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="left-c0-3" data-sync="left-c0-3" style="left:13.21mm;top:63.105mm;width:7.71mm;height:3.98mm">
+      <input id="left-c1-3" data-sync="left-c1-3" style="left:21.09mm;top:63.105mm;width:71.39mm;height:3.98mm">
+      <input class="tcn" id="left-c2-3" data-sync="left-c2-3" style="left:92.65mm;top:63.105mm;width:19.91mm;height:3.98mm">
+      <input class="tcn" id="left-c3-3" data-sync="left-c3-3" style="left:112.73mm;top:63.105mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="left-c0-4" data-sync="left-c0-4" style="left:13.21mm;top:67.255mm;width:7.71mm;height:4.06mm">
+      <input id="left-c1-4" data-sync="left-c1-4" style="left:21.09mm;top:67.255mm;width:71.39mm;height:4.06mm">
+      <input class="tcn" id="left-c2-4" data-sync="left-c2-4" style="left:92.65mm;top:67.255mm;width:19.91mm;height:4.06mm">
+      <input class="tcn" id="left-c3-4" data-sync="left-c3-4" style="left:112.73mm;top:67.255mm;width:29.05mm;height:4.06mm">
+      <input class="tcn" id="left-c0-5" data-sync="left-c0-5" style="left:13.21mm;top:71.485mm;width:7.71mm;height:3.99mm">
+      <input id="left-c1-5" data-sync="left-c1-5" style="left:21.09mm;top:71.485mm;width:71.39mm;height:3.99mm">
+      <input class="tcn" id="left-c2-5" data-sync="left-c2-5" style="left:92.65mm;top:71.485mm;width:19.91mm;height:3.99mm">
+      <input class="tcn" id="left-c3-5" data-sync="left-c3-5" style="left:112.73mm;top:71.485mm;width:29.05mm;height:3.99mm">
+      <input class="tcn" id="left-c0-6" data-sync="left-c0-6" style="left:13.21mm;top:75.645mm;width:7.71mm;height:4.06mm">
+      <input id="left-c1-6" data-sync="left-c1-6" style="left:21.09mm;top:75.645mm;width:71.39mm;height:4.06mm">
+      <input class="tcn" id="left-c2-6" data-sync="left-c2-6" style="left:92.65mm;top:75.645mm;width:19.91mm;height:4.06mm">
+      <input class="tcn" id="left-c3-6" data-sync="left-c3-6" style="left:112.73mm;top:75.645mm;width:29.05mm;height:4.06mm">
+      <input class="tcn" id="left-c0-7" data-sync="left-c0-7" style="left:13.21mm;top:79.875mm;width:7.71mm;height:3.98mm">
+      <input id="left-c1-7" data-sync="left-c1-7" style="left:21.09mm;top:79.875mm;width:71.39mm;height:3.98mm">
+      <input class="tcn" id="left-c2-7" data-sync="left-c2-7" style="left:92.65mm;top:79.875mm;width:19.91mm;height:3.98mm">
+      <input class="tcn" id="left-c3-7" data-sync="left-c3-7" style="left:112.73mm;top:79.875mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="left-c0-8" data-sync="left-c0-8" style="left:13.21mm;top:84.025mm;width:7.71mm;height:3.98mm">
+      <input id="left-c1-8" data-sync="left-c1-8" style="left:21.09mm;top:84.025mm;width:71.39mm;height:3.98mm">
+      <input class="tcn" id="left-c2-8" data-sync="left-c2-8" style="left:92.65mm;top:84.025mm;width:19.91mm;height:3.98mm">
+      <input class="tcn" id="left-c3-8" data-sync="left-c3-8" style="left:112.73mm;top:84.025mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="left-c0-9" data-sync="left-c0-9" style="left:13.21mm;top:88.175mm;width:7.71mm;height:4.06mm">
+      <input id="left-c1-9" data-sync="left-c1-9" style="left:21.09mm;top:88.175mm;width:71.39mm;height:4.06mm">
+      <input class="tcn" id="left-c2-9" data-sync="left-c2-9" style="left:92.65mm;top:88.175mm;width:19.91mm;height:4.06mm">
+      <input class="tcn" id="left-c3-9" data-sync="left-c3-9" style="left:112.73mm;top:88.175mm;width:29.05mm;height:4.06mm">
+      <input class="tcn" id="left-c0-10" data-sync="left-c0-10" style="left:13.21mm;top:92.405mm;width:7.71mm;height:3.99mm">
+      <input id="left-c1-10" data-sync="left-c1-10" style="left:21.09mm;top:92.405mm;width:71.39mm;height:3.99mm">
+      <input class="tcn" id="left-c2-10" data-sync="left-c2-10" style="left:92.65mm;top:92.405mm;width:19.91mm;height:3.99mm">
+      <input class="tcn" id="left-c3-10" data-sync="left-c3-10" style="left:112.73mm;top:92.405mm;width:29.05mm;height:3.99mm">
+      <input class="tcn" id="left-c0-11" data-sync="left-c0-11" style="left:13.21mm;top:96.565mm;width:7.71mm;height:3.98mm">
+      <input id="left-c1-11" data-sync="left-c1-11" style="left:21.09mm;top:96.565mm;width:71.39mm;height:3.98mm">
+      <input class="tcn" id="left-c2-11" data-sync="left-c2-11" style="left:92.65mm;top:96.565mm;width:19.91mm;height:3.98mm">
+      <input class="tcn" id="left-c3-11" data-sync="left-c3-11" style="left:112.73mm;top:96.565mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="left-c0-12" data-sync="left-c0-12" style="left:13.21mm;top:100.715mm;width:7.71mm;height:4.06mm">
+      <input id="left-c1-12" data-sync="left-c1-12" style="left:21.09mm;top:100.715mm;width:71.39mm;height:4.06mm">
+      <input class="tcn" id="left-c2-12" data-sync="left-c2-12" style="left:92.65mm;top:100.715mm;width:19.91mm;height:4.06mm">
+      <input class="tcn" id="left-c3-12" data-sync="left-c3-12" style="left:112.73mm;top:100.715mm;width:29.05mm;height:4.06mm">
+      <input class="tcn" id="left-c0-13" data-sync="left-c0-13" style="left:13.21mm;top:104.945mm;width:7.71mm;height:3.975mm">
+      <input id="left-c1-13" data-sync="left-c1-13" style="left:21.09mm;top:104.945mm;width:71.39mm;height:3.975mm">
+      <input class="tcn" id="left-c2-13" data-sync="left-c2-13" style="left:92.65mm;top:104.945mm;width:19.91mm;height:3.975mm">
+      <input class="tcn" id="left-c3-13" data-sync="left-c3-13" style="left:112.73mm;top:104.945mm;width:29.05mm;height:3.975mm">
+      <input class="tc" id="left-tq" data-sync="left-tq" style="left:92.82mm;top:109.43mm;width:19.57mm;height:4.74mm">
+      <input class="tc" id="left-tp" data-sync="left-tp" style="left:112.9mm;top:109.43mm;width:28.87mm;height:4.74mm">
+      <input class="sf" id="left-sender" data-sync="left-sender" style="left:12.7mm;top:126.71mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="left-sender2" data-sync="left-sender2" style="left:12.7mm;top:130.95mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="left-wname" data-sync="left-wname" style="left:12.7mm;top:144mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="left-wname2" data-sync="left-wname2" style="left:12.7mm;top:148.23mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="left-wname3" data-sync="left-wname3" style="left:12.7mm;top:153.57mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="left-wpost" data-sync="left-wpost" style="left:12.7mm;top:158.48mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="left-wpost2" data-sync="left-wpost2" style="left:12.7mm;top:162.71mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="left-wpost3" data-sync="left-wpost3" style="left:12.7mm;top:166.86mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="left-wsign" data-sync="left-wsign" style="left:57.76mm;top:173.81mm;width:39.89mm;height:4.4mm">
+    </div>
+    <div class="copy" id="copy-right">
+      <span class="ln" style="left:154.813mm;top:32.953mm;width:69.959mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:154.813mm;top:37.271mm;width:69.959mm;height:0.169mm"></span>
+      <span class="ln" style="left:159.646mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:164.641mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:169.721mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:174.717mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:179.712mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:184.718mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:189.713mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:194.709mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:199.789mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:204.784mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:209.779mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:214.782mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:219.777mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:224.772mm;top:33.122mm;width:0.169mm;height:4.149mm"></span>
+      <span class="ln" style="left:154.644mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:155.152mm;top:40.658mm;width:7.544mm;height:0.508mm"></span>
+      <span class="ln" style="left:163.202mm;top:40.658mm;width:71.307mm;height:0.508mm"></span>
+      <span class="ln" style="left:235.017mm;top:40.658mm;width:19.482mm;height:0.508mm"></span>
+      <span class="ln" style="left:255.009mm;top:40.658mm;width:28.88mm;height:0.508mm"></span>
+      <span class="ln" style="left:162.694mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:234.509mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:254.501mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:283.887mm;top:40.658mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:154.644mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:154.644mm;top:50.562mm;width:0.508mm;height:58.361mm"></span>
+      <span class="ln" style="left:162.694mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:234.509mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:234.509mm;top:109.432mm;width:0.508mm;height:4.741mm"></span>
+      <span class="ln" style="left:254.501mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:254.501mm;top:109.432mm;width:0.508mm;height:4.741mm"></span>
+      <span class="ln" style="left:283.887mm;top:41.166mm;width:0.508mm;height:8.89mm"></span>
+      <span class="ln" style="left:283.887mm;top:50.562mm;width:0.508mm;height:58.361mm"></span>
+      <span class="ln" style="left:283.887mm;top:109.432mm;width:0.508mm;height:4.741mm"></span>
+      <span class="ln" style="left:154.644mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:155.152mm;top:50.056mm;width:7.544mm;height:0.508mm"></span>
+      <span class="ln" style="left:163.71mm;top:50.056mm;width:70.799mm;height:0.508mm"></span>
+      <span class="ln" style="left:235.525mm;top:50.056mm;width:18.974mm;height:0.508mm"></span>
+      <span class="ln" style="left:255.517mm;top:50.056mm;width:28.372mm;height:0.508mm"></span>
+      <span class="ln" style="left:162.694mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:163.202mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:234.509mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:235.017mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:254.501mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:255.009mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:283.887mm;top:50.056mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:162.863mm;top:50.562mm;width:0.169mm;height:58.361mm"></span>
+      <span class="ln" style="left:234.678mm;top:50.562mm;width:0.169mm;height:58.361mm"></span>
+      <span class="ln" style="left:254.67mm;top:50.562mm;width:0.169mm;height:58.361mm"></span>
+      <span class="ln" style="left:154.644mm;top:54.55mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:54.55mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:54.55mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:58.783mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:58.783mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:58.783mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:62.932mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:62.932mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:62.932mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:67.081mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:67.081mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:67.081mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:71.314mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:71.314mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:71.314mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:75.473mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:75.473mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:75.473mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:79.707mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:79.707mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:79.707mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:83.855mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:83.855mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:83.855mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:88.004mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:88.004mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:88.004mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:92.237mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:92.237mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:92.237mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:96.393mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:96.393mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:96.393mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:100.542mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:100.542mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:100.542mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:104.775mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:155.152mm;top:104.775mm;width:128.737mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.887mm;top:104.775mm;width:0.508mm;height:0.169mm"></span>
+      <span class="ln" style="left:154.644mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:155.152mm;top:108.924mm;width:0.516mm;height:0.508mm"></span>
+      <span class="ln" style="left:155.667mm;top:108.924mm;width:7.197mm;height:0.508mm"></span>
+      <span class="ln" style="left:163.371mm;top:108.924mm;width:71.138mm;height:0.508mm"></span>
+      <span class="ln" style="left:235.525mm;top:108.924mm;width:18.974mm;height:0.508mm"></span>
+      <span class="ln" style="left:255.517mm;top:108.924mm;width:28.372mm;height:0.508mm"></span>
+      <span class="ln" style="left:162.863mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:234.509mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:235.017mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:254.501mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:255.009mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:283.887mm;top:108.924mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:234.509mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:235.017mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:235.525mm;top:114.173mm;width:18.974mm;height:0.508mm"></span>
+      <span class="ln" style="left:255.517mm;top:114.173mm;width:28.372mm;height:0.508mm"></span>
+      <span class="ln" style="left:254.501mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:255.009mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:283.887mm;top:114.173mm;width:0.508mm;height:0.508mm"></span>
+      <span class="ln" style="left:244.68mm;top:126.88mm;width:39.292mm;height:0.169mm"></span>
+      <span class="ln" style="left:244.51mm;top:127.049mm;width:0.169mm;height:8.213mm"></span>
+      <span class="ln" style="left:244.51mm;top:148.481mm;width:0.169mm;height:29.641mm"></span>
+      <span class="ln" style="left:283.972mm;top:127.049mm;width:0.169mm;height:8.213mm"></span>
+      <span class="ln" style="left:283.972mm;top:148.481mm;width:0.169mm;height:29.641mm"></span>
+      <span class="ln" style="left:244.849mm;top:135.262mm;width:39.123mm;height:0.169mm"></span>
+      <span class="ln" style="left:244.68mm;top:135.262mm;width:0.169mm;height:0.169mm"></span>
+      <span class="ln" style="left:283.972mm;top:135.262mm;width:0.169mm;height:0.169mm"></span>
+      <span class="ln" style="left:244.68mm;top:148.311mm;width:39.292mm;height:0.169mm"></span>
+      <span class="ln" style="left:244.68mm;top:178.122mm;width:39.292mm;height:0.169mm"></span>
+      <span class="ln" style="left:151.511mm;top:12.707mm;width:0.169mm;height:178.208mm"></span>
+      <span class="ln" style="left:151.68mm;top:12.707mm;width:135.594mm;height:0.169mm"></span>
+      <span class="ln" style="left:287.274mm;top:12.707mm;width:0.169mm;height:178.208mm"></span>
+      <span class="ln" style="left:151.68mm;top:190.915mm;width:135.594mm;height:0.169mm"></span>
+      <img class="logo" src="pochta_logo.png" alt="Почта России" style="left:154.445mm;top:16.78mm;width:22.24mm;height:10.78mm">
+      <span class="t" style="left:276.86mm;top:15.984mm;font-size:6.96pt">ф. 107</span>
+      <span class="t" style="left:252.89mm;top:18.859mm;font-size:6.96pt">Изменения не допускается</span>
+      <span class="t b" style="left:210.46mm;top:21.622mm;font-size:13.92pt">ОПИСЬ</span>
+      <span class="t" style="left:154.64mm;top:30.22mm;font-size:6.96pt">Идентификатор почтового отправления</span>
+      <span class="t b" style="left:156.77mm;top:42.449mm;font-size:7.92pt">№</span>
+      <span class="t b" style="left:156.77mm;top:45.751mm;font-size:7.92pt">п/п</span>
+      <span class="t b" style="left:164.81mm;top:44.15mm;font-size:7.92pt">Наименование предметов</span>
+      <span class="t b" style="left:239.93mm;top:42.449mm;font-size:7.92pt">Кол-во</span>
+      <span class="t b" style="left:237.04mm;top:45.751mm;font-size:7.92pt">предметов</span>
+      <span class="t b" style="left:259.75mm;top:42.449mm;font-size:7.92pt">Объявленная</span>
+      <span class="t b" style="left:259.5mm;top:45.751mm;font-size:7.92pt">ценность, руб</span>
+      <span class="t b" style="left:156.77mm;top:110.292mm;font-size:7.92pt">Общий итог предметов</span>
+      <span class="t b" style="left:190.1mm;top:110.292mm;font-size:7.92pt">и объявленной ценности</span>
+      <span class="t" style="left:263.22mm;top:115.009mm;font-size:6.96pt">(цифрами)</span>
+      <span class="t b" style="left:154.64mm;top:121.301mm;font-size:7.92pt">Отправитель</span>
+      <span class="t" style="left:154.64mm;top:124.54mm;font-size:6pt">ФИО, наименование юр. лица</span>
+      <span class="t" style="left:258.73mm;top:135.504mm;font-size:6.96pt">(подпись)</span>
+      <span class="t b" style="left:154.64mm;top:142.751mm;font-size:7.92pt">Проверил</span>
+      <span class="t" style="left:154.64mm;top:145.967mm;font-size:6pt">ФИО почтового работника</span>
+      <span class="t" style="left:154.64mm;top:158.167mm;font-size:6pt">Должность почтового работника</span>
+      <span class="t" style="left:256.36mm;top:172.512mm;font-size:6.96pt">Оттиск КПШ</span>
+      <span class="t" style="left:252.3mm;top:175.304mm;font-size:6.96pt">ОПС места приёма</span>
+      <span class="t" style="left:201.65mm;top:178.363mm;font-size:6.96pt">(подпись почтового работника)</span>
+      <input class="tb" id="right-t0" data-sync="right-t0" style="left:154.815mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="right-t1" data-sync="right-t1" style="left:159.815mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="right-t2" data-sync="right-t2" style="left:164.815mm;top:33.12mm;width:4.91mm;height:4.15mm">
+      <input class="tb" id="right-t3" data-sync="right-t3" style="left:169.895mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tb" id="right-t4" data-sync="right-t4" style="left:174.885mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="right-t5" data-sync="right-t5" style="left:179.885mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="right-t6" data-sync="right-t6" style="left:184.885mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="right-t7" data-sync="right-t7" style="left:189.885mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tb" id="right-t8" data-sync="right-t8" style="left:194.875mm;top:33.12mm;width:4.91mm;height:4.15mm">
+      <input class="tb" id="right-t9" data-sync="right-t9" style="left:199.955mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tb" id="right-t10" data-sync="right-t10" style="left:204.955mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tb" id="right-t11" data-sync="right-t11" style="left:209.945mm;top:33.12mm;width:4.84mm;height:4.15mm">
+      <input class="tb" id="right-t12" data-sync="right-t12" style="left:214.955mm;top:33.12mm;width:4.82mm;height:4.15mm">
+      <input class="tb" id="right-t13" data-sync="right-t13" style="left:219.945mm;top:33.12mm;width:4.83mm;height:4.15mm">
+      <input class="tcn" id="right-c0-0" data-sync="right-c0-0" style="left:155.15mm;top:50.57mm;width:7.71mm;height:3.975mm">
+      <input id="right-c1-0" data-sync="right-c1-0" style="left:163.03mm;top:50.57mm;width:71.65mm;height:3.975mm">
+      <input class="tcn" id="right-c2-0" data-sync="right-c2-0" style="left:234.85mm;top:50.57mm;width:19.82mm;height:3.975mm">
+      <input class="tcn" id="right-c3-0" data-sync="right-c3-0" style="left:254.84mm;top:50.57mm;width:29.05mm;height:3.975mm">
+      <input class="tcn" id="right-c0-1" data-sync="right-c0-1" style="left:155.15mm;top:54.715mm;width:7.71mm;height:4.07mm">
+      <input id="right-c1-1" data-sync="right-c1-1" style="left:163.03mm;top:54.715mm;width:71.65mm;height:4.07mm">
+      <input class="tcn" id="right-c2-1" data-sync="right-c2-1" style="left:234.85mm;top:54.715mm;width:19.82mm;height:4.07mm">
+      <input class="tcn" id="right-c3-1" data-sync="right-c3-1" style="left:254.84mm;top:54.715mm;width:29.05mm;height:4.07mm">
+      <input class="tcn" id="right-c0-2" data-sync="right-c0-2" style="left:155.15mm;top:58.955mm;width:7.71mm;height:3.98mm">
+      <input id="right-c1-2" data-sync="right-c1-2" style="left:163.03mm;top:58.955mm;width:71.65mm;height:3.98mm">
+      <input class="tcn" id="right-c2-2" data-sync="right-c2-2" style="left:234.85mm;top:58.955mm;width:19.82mm;height:3.98mm">
+      <input class="tcn" id="right-c3-2" data-sync="right-c3-2" style="left:254.84mm;top:58.955mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="right-c0-3" data-sync="right-c0-3" style="left:155.15mm;top:63.105mm;width:7.71mm;height:3.98mm">
+      <input id="right-c1-3" data-sync="right-c1-3" style="left:163.03mm;top:63.105mm;width:71.65mm;height:3.98mm">
+      <input class="tcn" id="right-c2-3" data-sync="right-c2-3" style="left:234.85mm;top:63.105mm;width:19.82mm;height:3.98mm">
+      <input class="tcn" id="right-c3-3" data-sync="right-c3-3" style="left:254.84mm;top:63.105mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="right-c0-4" data-sync="right-c0-4" style="left:155.15mm;top:67.255mm;width:7.71mm;height:4.06mm">
+      <input id="right-c1-4" data-sync="right-c1-4" style="left:163.03mm;top:67.255mm;width:71.65mm;height:4.06mm">
+      <input class="tcn" id="right-c2-4" data-sync="right-c2-4" style="left:234.85mm;top:67.255mm;width:19.82mm;height:4.06mm">
+      <input class="tcn" id="right-c3-4" data-sync="right-c3-4" style="left:254.84mm;top:67.255mm;width:29.05mm;height:4.06mm">
+      <input class="tcn" id="right-c0-5" data-sync="right-c0-5" style="left:155.15mm;top:71.485mm;width:7.71mm;height:3.99mm">
+      <input id="right-c1-5" data-sync="right-c1-5" style="left:163.03mm;top:71.485mm;width:71.65mm;height:3.99mm">
+      <input class="tcn" id="right-c2-5" data-sync="right-c2-5" style="left:234.85mm;top:71.485mm;width:19.82mm;height:3.99mm">
+      <input class="tcn" id="right-c3-5" data-sync="right-c3-5" style="left:254.84mm;top:71.485mm;width:29.05mm;height:3.99mm">
+      <input class="tcn" id="right-c0-6" data-sync="right-c0-6" style="left:155.15mm;top:75.645mm;width:7.71mm;height:4.06mm">
+      <input id="right-c1-6" data-sync="right-c1-6" style="left:163.03mm;top:75.645mm;width:71.65mm;height:4.06mm">
+      <input class="tcn" id="right-c2-6" data-sync="right-c2-6" style="left:234.85mm;top:75.645mm;width:19.82mm;height:4.06mm">
+      <input class="tcn" id="right-c3-6" data-sync="right-c3-6" style="left:254.84mm;top:75.645mm;width:29.05mm;height:4.06mm">
+      <input class="tcn" id="right-c0-7" data-sync="right-c0-7" style="left:155.15mm;top:79.875mm;width:7.71mm;height:3.98mm">
+      <input id="right-c1-7" data-sync="right-c1-7" style="left:163.03mm;top:79.875mm;width:71.65mm;height:3.98mm">
+      <input class="tcn" id="right-c2-7" data-sync="right-c2-7" style="left:234.85mm;top:79.875mm;width:19.82mm;height:3.98mm">
+      <input class="tcn" id="right-c3-7" data-sync="right-c3-7" style="left:254.84mm;top:79.875mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="right-c0-8" data-sync="right-c0-8" style="left:155.15mm;top:84.025mm;width:7.71mm;height:3.98mm">
+      <input id="right-c1-8" data-sync="right-c1-8" style="left:163.03mm;top:84.025mm;width:71.65mm;height:3.98mm">
+      <input class="tcn" id="right-c2-8" data-sync="right-c2-8" style="left:234.85mm;top:84.025mm;width:19.82mm;height:3.98mm">
+      <input class="tcn" id="right-c3-8" data-sync="right-c3-8" style="left:254.84mm;top:84.025mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="right-c0-9" data-sync="right-c0-9" style="left:155.15mm;top:88.175mm;width:7.71mm;height:4.06mm">
+      <input id="right-c1-9" data-sync="right-c1-9" style="left:163.03mm;top:88.175mm;width:71.65mm;height:4.06mm">
+      <input class="tcn" id="right-c2-9" data-sync="right-c2-9" style="left:234.85mm;top:88.175mm;width:19.82mm;height:4.06mm">
+      <input class="tcn" id="right-c3-9" data-sync="right-c3-9" style="left:254.84mm;top:88.175mm;width:29.05mm;height:4.06mm">
+      <input class="tcn" id="right-c0-10" data-sync="right-c0-10" style="left:155.15mm;top:92.405mm;width:7.71mm;height:3.99mm">
+      <input id="right-c1-10" data-sync="right-c1-10" style="left:163.03mm;top:92.405mm;width:71.65mm;height:3.99mm">
+      <input class="tcn" id="right-c2-10" data-sync="right-c2-10" style="left:234.85mm;top:92.405mm;width:19.82mm;height:3.99mm">
+      <input class="tcn" id="right-c3-10" data-sync="right-c3-10" style="left:254.84mm;top:92.405mm;width:29.05mm;height:3.99mm">
+      <input class="tcn" id="right-c0-11" data-sync="right-c0-11" style="left:155.15mm;top:96.565mm;width:7.71mm;height:3.98mm">
+      <input id="right-c1-11" data-sync="right-c1-11" style="left:163.03mm;top:96.565mm;width:71.65mm;height:3.98mm">
+      <input class="tcn" id="right-c2-11" data-sync="right-c2-11" style="left:234.85mm;top:96.565mm;width:19.82mm;height:3.98mm">
+      <input class="tcn" id="right-c3-11" data-sync="right-c3-11" style="left:254.84mm;top:96.565mm;width:29.05mm;height:3.98mm">
+      <input class="tcn" id="right-c0-12" data-sync="right-c0-12" style="left:155.15mm;top:100.715mm;width:7.71mm;height:4.06mm">
+      <input id="right-c1-12" data-sync="right-c1-12" style="left:163.03mm;top:100.715mm;width:71.65mm;height:4.06mm">
+      <input class="tcn" id="right-c2-12" data-sync="right-c2-12" style="left:234.85mm;top:100.715mm;width:19.82mm;height:4.06mm">
+      <input class="tcn" id="right-c3-12" data-sync="right-c3-12" style="left:254.84mm;top:100.715mm;width:29.05mm;height:4.06mm">
+      <input class="tcn" id="right-c0-13" data-sync="right-c0-13" style="left:155.15mm;top:104.945mm;width:7.71mm;height:3.975mm">
+      <input id="right-c1-13" data-sync="right-c1-13" style="left:163.03mm;top:104.945mm;width:71.65mm;height:3.975mm">
+      <input class="tcn" id="right-c2-13" data-sync="right-c2-13" style="left:234.85mm;top:104.945mm;width:19.82mm;height:3.975mm">
+      <input class="tcn" id="right-c3-13" data-sync="right-c3-13" style="left:254.84mm;top:104.945mm;width:29.05mm;height:3.975mm">
+      <input class="tc" id="right-tq" data-sync="right-tq" style="left:235.02mm;top:109.43mm;width:19.48mm;height:4.74mm">
+      <input class="tc" id="right-tp" data-sync="right-tp" style="left:255.01mm;top:109.43mm;width:28.88mm;height:4.74mm">
+      <input class="sf" id="right-sender" data-sync="right-sender" style="left:154.64mm;top:126.71mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="right-sender2" data-sync="right-sender2" style="left:154.64mm;top:130.95mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="right-wname" data-sync="right-wname" style="left:154.64mm;top:144mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="right-wname2" data-sync="right-wname2" style="left:154.64mm;top:148.23mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="right-wname3" data-sync="right-wname3" style="left:154.64mm;top:153.57mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="right-wpost" data-sync="right-wpost" style="left:154.64mm;top:158.48mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="right-wpost2" data-sync="right-wpost2" style="left:154.64mm;top:162.71mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="right-wpost3" data-sync="right-wpost3" style="left:154.64mm;top:166.86mm;width:84.95mm;height:4.4mm">
+      <input class="sf" id="right-wsign" data-sync="right-wsign" style="left:199.7mm;top:173.81mm;width:39.89mm;height:4.4mm">
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var textOnly = document.getElementById('text-only');
+  var syncBox = document.getElementById('sync-data');
+
+  window.toggleTextOnly = function () {
+    document.body.classList.toggle('text-only', textOnly.checked);
+  };
+
+  // левая и правая копии повторяют друг друга
+  var fields = document.querySelectorAll('input[data-sync]');
+  for (var i = 0; i < fields.length; i++) {
+    fields[i].addEventListener('input', function () {
+      if (!syncBox.checked) return;
+      var key = this.dataset.sync;
+      var twin = key.indexOf('left') === 0
+        ? key.replace('left', 'right')
+        : key.replace('right', 'left');
+      var other = document.querySelector('input[data-sync="' + twin + '"]');
+      if (other && other.value !== this.value) other.value = this.value;
+    });
+  }
+
+  function fitSheet() {
+    var sheet = document.getElementById('sheet');
+    var avail = document.documentElement.clientWidth - 40;
+    var need = 297 * 96 / 25.4;
+    var scale = Math.min(1, avail / need);
+    sheet.style.transform = 'scale(' + scale + ')';
+    sheet.style.transformOrigin = 'top center';
+    document.getElementById('preview-wrap').style.height =
+      (210 * 96 / 25.4 * scale + 40) + 'px';
+  }
+
+  // при печати сбрасываем масштаб, иначе появляется лишняя страница
+  window.addEventListener('beforeprint', function () {
+    document.getElementById('sheet').style.transform = '';
+    document.getElementById('preview-wrap').style.height = '';
+  });
+
+  var ox = document.getElementById('off-x');
+  var oy = document.getElementById('off-y');
+
+  function applyOffsets() {
+    var x = parseFloat(ox.value) || 0;
+    var y = parseFloat(oy.value) || 0;
+    var m = document.getElementById('sheet').style.transform.match(/scale\(([\d.]+)\)/);
+    var scale = m ? m[1] : 1;
+    document.getElementById('sheet').style.transform =
+      'translate(' + x + 'mm, ' + y + 'mm) scale(' + scale + ')';
+  }
+  ox.addEventListener('input', applyOffsets);
+  oy.addEventListener('input', applyOffsets);
+
+  window.addEventListener('resize', fitSheet);
+  fitSheet();
+})();
+</script>
+</body>
+</html>

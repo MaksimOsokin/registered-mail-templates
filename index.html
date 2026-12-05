@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шаблоны для заказных писем</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#5b6470; --line:#d9dde3; --accent:#1f3a5f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:#f6f7f9; line-height:1.55; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+  header h1 { font-size: 26px; margin: 0 0 8px; }
+  header p { margin: 0; color: var(--muted); }
+  .cards { display: grid; gap: 16px; margin: 32px 0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:20px 22px; }
+  .card h2 { font-size: 18px; margin:0 0 6px; }
+  .card p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .card a { color: var(--accent); font-weight:700; text-decoration:none; }
+  .card a:hover { text-decoration: underline; }
+  .hint { font-size: 13px; color: var(--muted); border-top:1px solid var(--line); padding-top:16px; }
+  code { background:#eef1f4; padding:1px 5px; border-radius:3px; font-size:13px; }
+  footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Шаблоны для заказных писем</h1>
+    <p>Печатные формы, которые экономят время при подготовке отправлений.</p>
+  </header>
+
+  <div class="cards">
+    <div class="card">
+      <h2>Конверт C5</h2>
+      <p>Печать адреса отправителя и получателя на конверте 229 × 162 мм. Поля заполняются в браузере, предпросмотр показывает результат до печати.</p>
+      <a href="envelope-c5.html">Открыть шаблон →</a>
+    </div>
+    <div class="card">
+      <h2>Бланк Ф.107 — опись вложения</h2>
+      <p>Опись вложения на листе A4 (альбомная ориентация), две копии. Поля синхронизируются между копиями, есть режим печати только текста на готовый бланк.</p>
+      <a href="blank-f107.html">Открыть шаблон →</a>
+    </div>
+  </div>
+
+  <p class="hint">Оба шаблона — обычные HTML-файлы. Откройте нужный в браузере, заполните поля и нажмите «Печать» (Ctrl+P). Печать без полей, масштаб 100 %.</p>
+
+  <footer>© 2026 Maksim Li · MIT License</footer>
+</div>
+</body>
+</html>

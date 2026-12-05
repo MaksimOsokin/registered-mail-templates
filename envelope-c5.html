@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Печать на конверте C5 (229 × 162 мм)</title>
+<style>
+  /* конверт C5, печать без полей */
+  @page { size: 229mm 162mm; margin: 0; }
+
+  :root {
+    --font: "Arial", "Helvetica Neue", Helvetica, sans-serif;
+    --index-font: "Courier New", Courier, monospace;
+    --ink: #111;
+    --line: #d7d7d7;
+    --muted: #6b7280;
+    --accent: #1f3a5f;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: var(--font); color: var(--ink); background: #f4f5f7; }
+
+  /* форма ввода */
+  .form {
+    max-width: 720px; margin: 24px auto; padding: 22px 24px; background: #fff;
+    border: 1px solid var(--line); border-radius: 4px; font-size: 14px;
+  }
+  .form h1 { font-size: 16px; font-weight: 700; text-transform: uppercase; margin: 0 0 4px; }
+  .form .sub { margin: 0 0 18px; color: var(--muted); font-size: 12.5px; }
+  .form fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  .form legend {
+    font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); padding: 0 0 8px; border-bottom: 1px solid var(--line);
+    width: 100%; margin-bottom: 10px;
+  }
+  .grid { display: grid; grid-template-columns: 36mm 1fr; gap: 8px 12px; align-items: center; }
+  .form label { font-size: 13px; color: #333; }
+  .form input {
+    font: inherit; font-size: 13.5px; padding: 6px 8px; border: 1px solid #c6cbd3;
+    border-radius: 3px; background: #fff; color: var(--ink); width: 100%;
+  }
+  .form input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+  .actions button {
+    font: inherit; font-size: 13px; font-weight: 700; padding: 9px 18px;
+    border-radius: 3px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer;
+  }
+  .actions button.secondary { background: #fff; color: var(--accent); }
+  .offsets { display: grid; grid-template-columns: auto 22mm auto 22mm; gap: 8px 10px; align-items: center; margin-top: 14px; font-size: 13px; }
+  .note { margin: 14px 0 0; font-size: 12px; color: #d93025; font-weight: bold; }
+
+  /* лист и предпросмотр */
+  #preview-wrap { margin: 24px auto 40px; }
+  #sheet-fit { --k: 1; width: calc(229mm * var(--k)); margin: 0 auto; }
+  .preview-title { width: 229mm; margin: 0 auto 8px; font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+  .sheet-box { height: calc(162mm * var(--k)); }
+  .sheet {
+    position: relative; width: 229mm; height: 162mm; margin: 0 auto; background: #fff;
+    border: 1px solid var(--line); overflow: hidden; color: #000;
+    transform: scale(var(--k)); transform-origin: top left;
+  }
+
+  /* ручной сдвиг содержимого полями X/Y */
+  .content { position: absolute; inset: 0; translate: var(--dx, 0mm) var(--dy, 0mm); }
+
+  /* строки адреса; left — отступ от левого края конверта */
+  .row {
+    position: absolute;
+    left: 63mm;
+    font-size: 12pt;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .row.recipient { left: 160mm; }
+
+  /* у получателя длинные строки переносятся и ужимаются по высоте */
+  .row.recipient:not(.index) { width: 66mm; white-space: normal; line-height: 1.02; }
+  .row.recipient:not(.index) .txt { white-space: normal; overflow-wrap: break-word; }
+
+  .row .txt { display: block; white-space: nowrap; }
+  .row.index .txt { font-family: var(--index-font); font-size: 11pt; letter-spacing: 1.5px; }
+
+  /* направляющие: видны только на экране */
+  .dash { position: absolute; height: 0; border-top: 1px dotted #cfcfcf; pointer-events: none; }
+  @media print { .dash { display: none; } }
+
+  @media print {
+    html, body { background: #fff; }
+    .form, .preview-title, #sheet-caption { display: none; }
+    #preview-wrap { margin: 0; }
+    #sheet-fit { --k: 1 !important; width: 229mm !important; }
+    #sheet-fit .sheet-box { width: 229mm; height: 162mm; }
+    .sheet { border: 0; margin: 0; box-shadow: none; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="form" id="form">
+  <h1>Конверт C5 — печать адресов</h1>
+  <p class="sub">Заполните поля, проверьте предпросмотр и нажмите «Печать».</p>
+
+  <fieldset>
+    <legend>Отправитель (сверху слева)</legend>
+    <div class="grid">
+      <label>ФИО</label>           <input id="s-name"   value="Отправитель" autocomplete="off">
+      <label>Телефон</label>       <input id="s-phone"  value="+7 (953) 214-08-76" inputmode="tel" autocomplete="off">
+      <label>Улица, дом</label>    <input id="s-street" value="ул. Северная, д. 12, кв. 4" autocomplete="off">
+      <label>Город</label>         <input id="s-city"   value="г. Киров" autocomplete="off">
+      <label>Индекс</label>        <input id="s-index"  value="610017" inputmode="numeric" maxlength="6" autocomplete="off">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Получатель (снизу справа)</legend>
+    <div class="grid">
+      <label>ФИО</label>           <input id="r-name"   value="Получатель" autocomplete="off">
+      <label>Телефон</label>       <input id="r-phone"  value="+7 (4822) 61-33-90" inputmode="tel" autocomplete="off">
+      <label>Улица, дом</label>    <input id="r-street" value="ул. Заречная, д. 5, кв. 18" autocomplete="off">
+      <label>Город, регион</label> <input id="r-city"   value="г. Тверь" autocomplete="off">
+      <label>Индекс</label>        <input id="r-index"  value="170100" inputmode="numeric" maxlength="6" autocomplete="off">
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button type="button" onclick="window.print()">Печать</button>
+    <button type="button" class="secondary" onclick="clearForm()">Очистить</button>
+  </div>
+
+  <p class="note">Внимание! Если текст печатается зеркально — переверните конверт в лотке принтера.</p>
+
+  <div class="offsets">
+    <label>Сдвиг X, мм</label><input id="off-x" value="0" inputmode="decimal">
+    <label>Сдвиг Y, мм</label><input id="off-y" value="0" inputmode="decimal">
+  </div>
+</div>
+
+<div id="preview-wrap">
+  <div id="sheet-fit">
+    <div class="preview-title">Предпросмотр · 229 × 162 мм</div>
+    <div class="sheet-box">
+      <div class="sheet" id="sheet">
+        <div class="content" id="content">
+
+          <!-- отправитель -->
+          <div class="row" style="bottom: 140mm" data-out="s-name"><span class="txt"></span></div>
+          <div class="row" style="bottom: 134mm" data-out="s-phone"><span class="txt"></span></div>
+          <div class="row" style="bottom: 128mm" data-out="s-street"><span class="txt"></span></div>
+          <div class="row" style="bottom: 122mm" data-out="s-city"><span class="txt"></span></div>
+          <div class="row index" style="bottom: 116mm" data-out="s-index"><span class="txt"></span></div>
+
+          <i class="dash" style="left: 62mm; width: 78mm; top: 22mm"></i>
+          <i class="dash" style="left: 62mm; width: 78mm; top: 28mm"></i>
+          <i class="dash" style="left: 62mm; width: 78mm; top: 34mm"></i>
+          <i class="dash" style="left: 62mm; width: 78mm; top: 40mm"></i>
+          <i class="dash" style="left: 62mm; width: 78mm; top: 46mm"></i>
+
+          <!-- получатель -->
+          <div class="row recipient" style="bottom: 49mm" data-out="r-name"><span class="txt"></span></div>
+          <div class="row recipient" style="bottom: 43mm" data-out="r-phone"><span class="txt"></span></div>
+          <div class="row recipient" style="bottom: 37mm" data-out="r-street"><span class="txt"></span></div>
+          <div class="row recipient" style="bottom: 31mm" data-out="r-city"><span class="txt"></span></div>
+          <div class="row recipient index" style="bottom: 12mm" data-out="r-index"><span class="txt"></span></div>
+
+          <i class="dash" style="left: 160mm; width: 66mm; top: 113mm"></i>
+          <i class="dash" style="left: 160mm; width: 66mm; top: 119mm"></i>
+          <i class="dash" style="left: 160mm; width: 66mm; top: 125mm"></i>
+          <i class="dash" style="left: 160mm; width: 66mm; top: 131mm"></i>
+          <i class="dash" style="left: 160mm; width: 66mm; top: 150mm"></i>
+
+        </div>
+      </div>
+    </div>
+    <div id="sheet-caption">Печать 100 % · конверт C5 · подача узкой стороной</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var outputs = document.querySelectorAll('[data-out]');
+  var offX = document.getElementById('off-x');
+  var offY = document.getElementById('off-y');
+  var content = document.getElementById('content');
+
+  var MM = 96 / 25.4;   // 1 мм в пикселях
+  var STEP = 6;         // шаг строк получателя, мм
+  var GAP = 0.5;        // зазор до строки выше
+  var MIN = 5;          // минимальный кегль
+
+  // длинную строку получателя ужимаем, чтобы влезла в шаг
+  function fitRecipients() {
+    var rows = document.querySelectorAll('.row.recipient:not(.index)');
+    var limit = (STEP - GAP) * MM;
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var text = row.querySelector('.txt');
+      var size = 12;
+      row.style.fontSize = size + 'pt';
+      while (size > MIN && text.offsetHeight > limit) {
+        size = Math.round((size - 0.25) * 100) / 100;
+        row.style.fontSize = size + 'pt';
+      }
+    }
+  }
+
+  function render() {
+    for (var i = 0; i < outputs.length; i++) {
+      var key = outputs[i].getAttribute('data-out');
+      var field = document.getElementById(key);
+      var value = field ? field.value.replace(/\s+/g, ' ').trim() : '';
+      outputs[i].querySelector('.txt').textContent = value;
+    }
+    var x = parseFloat(offX.value) || 0;
+    var y = parseFloat(offY.value) || 0;
+    content.style.setProperty('--dx', x + 'mm');
+    content.style.setProperty('--dy', y + 'mm');
+    fitRecipients();
+  }
+
+  document.getElementById('form').addEventListener('input', render);
+  document.getElementById('form').addEventListener('change', render);
+
+  window.clearForm = function () {
+    var all = document.querySelectorAll('input');
+    for (var i = 0; i < all.length; i++) all[i].value = '';
+    offX.value = '0';
+    offY.value = '0';
+    render();
+  };
+
+  // вписываем лист в ширину окна
+  function fit() {
+    var box = document.getElementById('sheet-fit');
+    var sheet = 229 * 96 / 25.4;
+    var avail = Math.min(document.documentElement.clientWidth - 32, 1200);
+    box.style.setProperty('--k', String(Math.min(1, avail / sheet)));
+  }
+  window.addEventListener('resize', fit);
+
+  render();
+  fit();
+})();
+</script>
+</body>
+</html>
