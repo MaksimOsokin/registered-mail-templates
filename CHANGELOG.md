@@ -3,6 +3,12 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — по [SemVer](https://semver.org/lang/ru/).
 
+## [1.1.0] - 2026-12-05
+
+### Added
+
+- QR-код на главной странице для открытия сайта на телефоне.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added

@@ -18,6 +18,11 @@
   .card a { color: var(--accent); font-weight:700; text-decoration:none; }
   .card a:hover { text-decoration: underline; }
   .hint { font-size: 13px; color: var(--muted); border-top:1px solid var(--line); padding-top:16px; }
+  .phone { display:flex; gap:18px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:6px; padding:18px 20px; margin:0 0 24px; }
+  .phone img { width:132px; height:132px; display:block; flex:none; }
+  .phone h2 { font-size:16px; margin:0 0 4px; }
+  .phone p { margin:0; color:var(--muted); font-size:13.5px; }
+  @media (max-width: 520px) { .phone { flex-direction:column; align-items:flex-start; } }
   code { background:#eef1f4; padding:1px 5px; border-radius:3px; font-size:13px; }
   footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); }
 </style>
@@ -39,6 +44,14 @@
       <h2>Бланк Ф.107 — опись вложения</h2>
       <p>Опись вложения на листе A4 (альбомная ориентация), две копии. Поля синхронизируются между копиями, есть режим печати только текста на готовый бланк.</p>
       <a href="blank-f107.html">Открыть шаблон →</a>
+    </div>
+  </div>
+
+  <div class="phone">
+    <img src="assets/qr-site.svg" alt="QR-код на сайт шаблонов" width="132" height="132">
+    <div>
+      <h2>Открыть на телефоне</h2>
+      <p>Наведите камеру на QR-код — сайт откроется на смартфоне. Удобно, когда адрес удобнее заполнить с телефона.</p>
     </div>
   </div>
 
